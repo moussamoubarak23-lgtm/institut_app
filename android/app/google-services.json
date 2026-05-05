@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "556737827504",
+    "project_id": "institutapp-b4cac",
+    "storage_bucket": "institutapp-b4cac.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:556737827504:android:547aeef891a3af10692175",
+        "android_client_info": {
+          "package_name": "com.institut.institut_app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "556737827504-ue0jotmuftc949odpri68ca3noffd6th.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAudThudnN1lJjCYcIDDTWULc0R3Lbd_iw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "556737827504-ue0jotmuftc949odpri68ca3noffd6th.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

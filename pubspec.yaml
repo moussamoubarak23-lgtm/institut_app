@@ -1,0 +1,48 @@
+name: institut_app
+description: "A new Flutter project."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.11.5
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # 🎨 Icônes
+  cupertino_icons: ^1.0.8
+
+  # 🔀 Navigation
+  go_router: ^13.2.0
+
+  # 🧠 Gestion d'état (Riverpod)
+  flutter_riverpod: ^2.5.1
+  riverpod_annotation: ^2.3.5
+
+  # 🌐 Requêtes HTTP
+  dio: ^5.4.3
+
+  # 🔥 Firebase
+  firebase_core: ^2.31.0
+  firebase_auth: ^4.19.0
+
+  # 🔐 Stockage local
+  flutter_secure_storage: ^9.0.0
+  shared_preferences: ^2.2.3
+
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  flutter_lints: ^6.0.0
+
+  # ⚙️ Code generation (Riverpod)
+  build_runner: ^2.4.8
+  riverpod_generator: ^2.4.0
+
+
+flutter:
+  uses-material-design: true
