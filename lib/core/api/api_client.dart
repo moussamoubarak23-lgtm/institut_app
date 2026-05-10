@@ -1,37 +1,42 @@
 import 'package:dio/dio.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/foundation.dart';
+import 'dart:io' show Platform;
 
 /// ─────────────────────────────────────────────
-/// 🌐 BASE URL BACKEND
+/// 🌐 BASE URL (dynamique selon plateforme)
 /// ─────────────────────────────────────────────
+String getBaseUrl() {
+  // 🌐 Web (Edge, Chrome…)
+  if (kIsWeb) {
+    return 'http://localhost:3000/api';
+  }
 
-/// ⚠️ IMPORTANT :
-/// - 10.0.2.2 = émulateur Android
-/// - IP locale = vrai téléphone
-/// - URL Railway = production
+  // 🤖 Android Emulator
+  if (Platform.isAndroid) {
+    return 'http://10.0.2.2:3000/api';
+  }
 
-const String kBaseUrl = 'http://10.0.2.2:3000/api';
-// const String kBaseUrl = 'http://192.168.1.235:3000/api';
-// const String kBaseUrl = 'https://ton-app.railway.app/api';
+  // 🍎 iOS / Desktop
+  return 'http://localhost:3000/api';
+}
 
 /// ─────────────────────────────────────────────
 /// 🔐 STORAGE KEYS
 /// ─────────────────────────────────────────────
-
 const _storage = FlutterSecureStorage();
 
-const String kAccessTokenKey = 'access_token';
-const String kRefreshTokenKey = 'refresh_token';
+const kAccessTokenKey = 'access_token';
+const kRefreshTokenKey = 'refresh_token';
 
 /// ─────────────────────────────────────────────
-/// 🚀 DIO CLIENT FACTORY
+/// 🌐 DIO CLIENT
 /// ─────────────────────────────────────────────
-
 Dio createDio() {
   final dio = Dio(
     BaseOptions(
-      baseUrl: kBaseUrl,
+      baseUrl: getBaseUrl(),
       connectTimeout: const Duration(seconds: 10),
       receiveTimeout: const Duration(seconds: 10),
       headers: {
@@ -43,10 +48,9 @@ Dio createDio() {
   /// ───────────────────────────────────────────
   /// 🔁 INTERCEPTORS
   /// ───────────────────────────────────────────
-
   dio.interceptors.add(
     InterceptorsWrapper(
-      /// ➜ Ajout automatique du JWT
+      /// 📤 REQUEST
       onRequest: (options, handler) async {
         final token = await _storage.read(key: kAccessTokenKey);
 
@@ -57,15 +61,14 @@ Dio createDio() {
         handler.next(options);
       },
 
-      /// ➜ Gestion automatique du 401 (token expiré)
+      /// ❌ ERROR (401 → refresh token)
       onError: (error, handler) async {
-        final statusCode = error.response?.statusCode;
-
-        if (statusCode == 401) {
-          final refreshed = await _tryRefreshToken();
+        if (error.response?.statusCode == 401) {
+          final refreshed = await _tryRefreshToken(dio);
 
           if (refreshed) {
-            final newToken = await _storage.read(key: kAccessTokenKey);
+            final newToken =
+                await _storage.read(key: kAccessTokenKey);
 
             error.requestOptions.headers['Authorization'] =
                 'Bearer $newToken';
@@ -84,27 +87,29 @@ Dio createDio() {
 }
 
 /// ─────────────────────────────────────────────
-/// 🔄 REFRESH TOKEN LOGIC
+/// 🔄 REFRESH TOKEN
 /// ─────────────────────────────────────────────
-
-Future<bool> _tryRefreshToken() async {
+Future<bool> _tryRefreshToken(Dio dio) async {
   try {
-    final refreshToken = await _storage.read(key: kRefreshTokenKey);
+    final refreshToken =
+        await _storage.read(key: kRefreshTokenKey);
 
     if (refreshToken == null) return false;
 
     final response = await Dio().post(
-      '$kBaseUrl/auth/refresh',
+      '${getBaseUrl()}/auth/refresh',
       data: {'refreshToken': refreshToken},
     );
 
     final newToken = response.data['accessToken'] as String;
 
-    await _storage.write(key: kAccessTokenKey, value: newToken);
+    await _storage.write(
+      key: kAccessTokenKey,
+      value: newToken,
+    );
 
     return true;
   } catch (_) {
-    /// ❌ Refresh échoué → logout propre
     await _storage.delete(key: kAccessTokenKey);
     await _storage.delete(key: kRefreshTokenKey);
 
@@ -113,9 +118,8 @@ Future<bool> _tryRefreshToken() async {
 }
 
 /// ─────────────────────────────────────────────
-/// 🧠 RIVERPOD PROVIDER
+/// 🧩 PROVIDER
 /// ─────────────────────────────────────────────
-
 final dioProvider = Provider<Dio>((ref) {
   return createDio();
 });
